@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  /* Charte Essenti’Elle */
+  --beige: #f3ebdc;
+  --sable: #eadfcb;
+  --ivoire: #faf6ec;
+  --olive: #6b705c;
+  --olive-profond: #3f4535;
+  --dore: #c9a96e;
+  --or-vieilli: #b08d4f;
+  --noir: #1c1c1a;
+  --gris: #6e6a60;
+  --ligne: #ddd3bf;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+body {
+  background: var(--beige);
+  color: var(--noir);
+  font-family: var(--font-texte), system-ui, sans-serif;
+  font-weight: 300;
+  line-height: 1.8;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-titre), Georgia, serif;
+  font-weight: 500;
+  color: var(--olive-profond);
+  line-height: 1.1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--or-vieilli);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
