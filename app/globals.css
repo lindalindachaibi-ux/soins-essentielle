@@ -39,6 +39,27 @@ h1, h2, h3 {
   outline-offset: 3px;
 }
 
+.soin-media-carousel {
+  position: relative;
+}
+
+.soin-media-track {
+  animation: soin-slide-to-video 1000ms ease-in-out 250ms forwards;
+}
+
+@keyframes soin-slide-to-video {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
+
+  .soin-media-track {
+    animation-duration: 2.5ms;
+    animation-delay: 0ms;
+  }
 }
