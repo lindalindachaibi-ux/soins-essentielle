@@ -107,14 +107,9 @@ export default function Hero() {
             pour relâcher les tensions et retrouver votre énergie.
           </p>
           <div className="flex flex-wrap gap-3">
+          
             <a
-              href="#reservation"
-              className="rounded-[3px] bg-(--olive) px-6 py-3 text-sm font-medium text-(--ivoire) transition-colors hover:bg-(--olive-profond)"
-            >
-              Réserver un soin
-            </a>
-            <a
-              href="#soins"
+              href="/soins"
               className="rounded-[3px] border border-(--dore) px-6 py-3 text-sm font-medium text-(--noir) transition-colors hover:border-(--or-vieilli)"
             >
               Découvrir les soins

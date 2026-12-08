@@ -2,8 +2,8 @@ import Image from "next/image";
 
 const LINKS = [
   { href: "#apropos", label: "À propos" },
-  { href: "#soins", label: "Soins" },
-  { href: "#reservation", label: "Réservation" },
+  { href: "/soins", label: "Soins" },
+
 ];
 
 export default function Header() {
@@ -33,7 +33,7 @@ export default function Header() {
           ))}
         </nav>
         <a
-          href="#reservation"
+          href="/soins"
           className="rounded-[3px] bg-(--olive) px-5 py-2 text-[13px] font-medium text-(--ivoire) transition-colors hover:bg-(--olive-profond)"
         >
           Réserver un soin

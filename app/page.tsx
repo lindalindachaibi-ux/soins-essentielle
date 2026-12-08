@@ -1,10 +1,11 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import Soins from "@/components/Soins";
+import Soins from "@/components/SoinsAccueil";
 import Pause from "@/components/Pause";
-import Reservation from "@/components/Reservation";
+
 import Footer from "@/components/Footer";
+import SoinsAccueil from "@/components/SoinsAccueil";
 
 export default function Page() {
   return (
@@ -13,9 +14,9 @@ export default function Page() {
       <main>
         <Hero />
         <About />
-        <Soins />
+        <SoinsAccueil />
         <Pause />
-        <Reservation />
+        
       </main>
       <Footer />
     </>

@@ -63,3 +63,35 @@ h1, h2, h3 {
     animation-delay: 0ms;
   }
 }
+@keyframes etoile-apparition {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+  60%  { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes etoile-brille {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.45)); }
+  50%      { filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.95)); }
+}
+
+@keyframes scintille {
+  0%, 100% { opacity: 0; transform: scale(0.3); }
+  50%      { opacity: 1; transform: scale(1); }
+}
+
+@keyframes carte-entree {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.confirmation-carte { animation: carte-entree 0.7s ease-out both; }
+.confirmation-etoile {
+  animation: etoile-apparition 0.9s ease-out both, etoile-brille 2.8s ease-in-out 0.9s infinite;
+}
+.confirmation-scintille { animation: scintille 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-carte,
+  .confirmation-etoile,
+  .confirmation-scintille { animation: none; }
+}
