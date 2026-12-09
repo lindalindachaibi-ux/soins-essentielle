@@ -131,9 +131,9 @@ export default async function SoinsAccueil() {
     .filter((s): s is Soin => Boolean(s));
 
   return (
-    <section id="soins" className="py-24 md:py-32">
+    <section id="soins" className="py-12 md:py-16">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="mb-14 text-center md:mb-16">
+        <div className="mb-10 text-center md:mb-12">
           <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.28em] text-(--or-vieilli)">
             Le rituel du bien-être
           </p>
@@ -143,7 +143,7 @@ export default async function SoinsAccueil() {
           </p>
         </div>
 
-        <div className="grid gap-7 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-3">
           {soins.map((s, i) => (
             <Parallax key={s.slug} speed={DECALAGES[i] ?? 0}>
               <CarteSoin s={s} categorie={s.categories?.nom} />
@@ -151,7 +151,7 @@ export default async function SoinsAccueil() {
           ))}
         </div>
 
-        <div className="mt-14 text-center">
+        <div className="mt-10 text-center">
           <Link
             href="/soins"
             className="inline-flex items-center gap-3 rounded-[3px] bg-(--olive) px-8 py-3 text-sm font-medium text-(--ivoire) transition-colors hover:bg-(--olive-profond)"

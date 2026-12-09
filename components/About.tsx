@@ -3,8 +3,8 @@ import { Parallax, ParallaxImage } from "./Parallax";
 
 export default function About() {
   return (
-    <section id="apropos" className="bg-(--sable) py-24 md:py-32">
-      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 md:grid-cols-2">
+    <section id="apropos" className="bg-(--sable) py-12 md:py-16">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-2 md:gap-12">
 
         {/* Vidéo et photo avec effet Parallax */}
         <div className="relative mx-auto h-115 w-full max-w-md md:h-140">

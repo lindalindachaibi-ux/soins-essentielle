@@ -3,6 +3,9 @@ import Image from "next/image";
 const LINKS = [
   { href: "#apropos", label: "À propos" },
   { href: "/soins", label: "Soins" },
+ 
+  { href: "/formules", label: "Formules" },
+
 
 ];
 

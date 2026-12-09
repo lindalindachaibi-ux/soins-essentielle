@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost, Tangerine } from "next/font/google";
 import "./globals.css";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 const titre = Cormorant_Garamond({
   subsets: ["latin"],
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       className={`${titre.variable} ${texte.variable} ${signature.variable}`}
     >
-      <body>{children}</body>
+      <body>{children}
+      <WhatsAppButton/>
+      </body>
     </html>
   );
 }
