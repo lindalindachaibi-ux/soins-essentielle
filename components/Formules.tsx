@@ -1,6 +1,6 @@
 import { getFormules } from "@/lib/formules";
 import type { Formule } from "@/types/formule";
-import FormuleEssentielle from "@/components/FormuleEssentielle";
+
 
 const NUMERO = "21623163109";
 
@@ -229,13 +229,7 @@ export default async function Formules() {
         </div>
 
         <div className="grid gap-7">
-          {signature &&
-            (signature.soins.length >= signature.nb_seances ? (
-              <FormuleEssentielle f={signature} />
-            ) : (
-              <FormuleSignature f={signature} />
-            ))}
-
+        
           <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {autres.map((f) => (
               <FormuleCarte key={f.slug} f={f} />
