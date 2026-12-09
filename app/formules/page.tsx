@@ -1,6 +1,6 @@
 import Formules from "@/components/Formules";
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 export default function FormulesPage() {
   return (

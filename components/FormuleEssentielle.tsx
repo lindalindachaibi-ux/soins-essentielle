@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Formule } from "@/types/formule";
+import {
+  estSoinInclus,
+  NOMBRE_SOINS_A_CHOISIR,
+  NOMBRE_SOINS_INCLUS,
+} from "@/lib/formule-soins";
 
 // Teintes de repli dans la palette de la marque quand un soin n'a pas d'image.
 const TEINTES = ["#b08d4f", "#6b705c", "#c9a96e", "#3f4535", "#9b8064", "#8a9275"];
 
-// Prix de référence affiché barré. La valeur de la base (formules.prix_normal) est prioritaire.
-const PRIX_INITIAL = 450;
+const PRIX_FORMULE = 250;
+const PRIX_INITIAL = 270;
 
 const champ =
   "w-full rounded-[3px] border border-(--ligne) bg-(--ivoire) px-4 py-3 text-base outline-none transition-colors focus:border-(--dore)";
@@ -49,7 +54,9 @@ function Coche() {
 }
 
 export default function FormuleEssentielle({ f }: { f: Formule }) {
-  const max = f.nb_seances;
+  const max = NOMBRE_SOINS_A_CHOISIR;
+  const soinsInclus = f.soins.filter(estSoinInclus);
+  const soinsAuChoix = f.soins.filter((soin) => !estSoinInclus(soin));
 
   const [choisis, setChoisis] = useState<string[]>([]);
   const [ouvert, setOuvert] = useState(false);
@@ -67,23 +74,24 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
   }, [ouvert]);
 
   // Formule mal configurée : pas assez de soins pour en choisir `max`
-  if (f.soins.length < max) return null;
+  if (soinsInclus.length !== NOMBRE_SOINS_INCLUS || soinsAuChoix.length < max) return null;
 
   const restants = max - choisis.length;
   const complet = restants === 0;
-  const parSoin = f.prix / max;
-  const prixNormal = f.prix_normal ?? PRIX_INITIAL;
-  const economie = prixNormal > f.prix ? prixNormal - f.prix : null;
+  const prix = PRIX_FORMULE;
+  const prixNormal = PRIX_INITIAL;
+  const parSoin = prix / (max + NOMBRE_SOINS_INCLUS);
+  const economie = prixNormal - prix;
   const pct = economie ? Math.round((economie / prixNormal) * 100) : null;
-  const recap = choisis
+  const recapChoisis = choisis
     .map((slug) => f.soins.find((s) => s.slug === slug))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
   const aide =
     choisis.length === 0
-      ? "Touchez un soin pour l’ajouter."
+      ? "Choisissez un soin parmi les massages et la réflexologie."
       : complet
-        ? "Votre formule est prête. Nous vous rappellerons pour fixer vos séances."
+        ? "Votre formule de 3 soins est prête : hijama, cure détox et votre soin au choix."
         : `Encore ${restants} soin${restants > 1 ? "s" : ""} à choisir.`;
 
   function basculer(slug: string) {
@@ -165,14 +173,16 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
             Composez votre formule
           </h3>
           <p className="mt-4 max-w-[48ch] text-[15px] leading-7 text-(--gris)">
-            Choisissez {max} soins parmi les {f.soins.length} proposés.
+            Choisissez un massage ou une réflexologie. La hijama et la cure détox sont incluses.
           </p>
         </div>
 
         {/* Le pack et son prix */}
         <div className="relative overflow-hidden rounded-2xl border border-(--dore)/60 bg-(--olive-profond) px-7 py-6 text-(--ivoire) shadow-[0_20px_44px_rgba(63,69,53,0.27)] ring-1 ring-white/15">
           <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-(--dore)/15 blur-2xl" />
-          <p className="relative text-[11px] font-medium uppercase tracking-[0.18em] text-(--dore)">Pack de {max} soins</p>
+          <p className="relative text-[11px] font-medium uppercase tracking-[0.18em] text-(--dore)">
+            {max} soin{max > 1 ? "s" : ""} au choix · {NOMBRE_SOINS_INCLUS} inclus
+          </p>
           {economie && (
             <p className="relative mt-3 flex items-baseline gap-2.5">
               <span className="text-xs text-(--ivoire)/75">au lieu de</span>
@@ -182,7 +192,7 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
             </p>
           )}
           <p className="prix-nouveau relative mt-1 font-(family-name:--font-titre) text-7xl font-semibold leading-none tracking-tight text-(--dore)">
-            {f.prix}
+            {prix}
             <span className="ml-1 text-2xl text-(--ivoire)/80">DT</span>
           </p>
           {economie && (
@@ -190,7 +200,7 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
               {pct ? `−${pct} % · ` : ""}Vous économisez {economie} DT
             </p>
           )}
-          {max > 1 && (
+          {max + NOMBRE_SOINS_INCLUS > 1 && (
             <p className="relative mt-3 text-xs text-(--ivoire)/70">
               soit {Number.isInteger(parSoin) ? parSoin : parSoin.toFixed(1)} DT le soin
             </p>
@@ -198,8 +208,43 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
         </div>
       </div>
 
-      <ul className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 md:gap-4">
-        {f.soins.map((s, i) => {
+      <div className="mt-8">
+        <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.18em] text-(--olive-profond)">
+          Déjà inclus dans votre formule
+        </p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {soinsInclus.map((soin) => (
+            <li
+              key={soin.slug}
+              className="flex items-center gap-3 rounded-xl border border-(--dore)/50 bg-(--ivoire)/80 p-3"
+            >
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-(--sable)">
+                {soin.image_url && (
+                  <img
+                    src={soin.image_url}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-(--olive-profond)">{soin.nom}</p>
+                <p className="text-xs text-(--gris)">Compris dans le forfait</p>
+              </div>
+              <span className="rounded-full bg-(--olive-profond) px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-(--dore)">
+                Inclus
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="mb-3 mt-8 text-[11px] font-medium uppercase tracking-[0.18em] text-(--olive-profond)">
+        Choisissez votre soin
+      </p>
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 md:gap-4">
+        {soinsAuChoix.map((s, i) => {
           const on = choisis.includes(s.slug);
           const bloque = complet && !on;
 
@@ -257,13 +302,16 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-(--gris)">Votre sélection</p>
           <p className="mt-1 font-(family-name:--font-titre) text-3xl font-semibold leading-tight text-(--olive-profond)">
-            {choisis.length}/{max} soins ·{" "}
+            {choisis.length}/{max} soin{max > 1 ? "s" : ""} au choix ·{" "}
             {economie && (
               <s className="mr-2 text-xl font-medium text-(--gris)/70 decoration-red-500 decoration-2">
                 {prixNormal} DT
               </s>
             )}
-            <span className="text-(--or-vieilli)">{f.prix} DT</span>
+            <span className="text-(--or-vieilli)">{prix} DT</span>
+          </p>
+          <p className="mt-1 text-xs text-(--gris)">
+            Inclus : hijama et cure détox
           </p>
           <div className="mt-2 flex gap-1.5" aria-hidden="true">
             {Array.from({ length: max }).map((_, i) => (
@@ -316,7 +364,7 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
                 Merci, votre demande est envoyée
               </h3>
               <p className="mx-auto mb-6 max-w-[40ch] text-base text-(--gris)">
-                Nous vous rappelons très bientôt pour fixer vos {max} séances.
+                Nous vous rappellerons très bientôt pour fixer vos trois soins.
                 {reference && (
                   <>
                     {" "}
@@ -335,7 +383,15 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
                   Finaliser votre réservation
                 </h3>
                 <ul className="flex flex-wrap gap-2">
-                  {recap.map((s) => (
+                  {soinsInclus.map((s) => (
+                    <li
+                      key={s.slug}
+                      className="rounded-full border border-(--dore)/60 bg-(--olive-profond) px-3 py-1 text-xs text-(--ivoire)"
+                    >
+                      Inclus · {s.nom}
+                    </li>
+                  ))}
+                  {recapChoisis.map((s) => (
                     <li
                       key={s.slug}
                       className="rounded-full border border-(--dore)/60 bg-(--ivoire) px-3 py-1 text-xs text-(--gris)"
@@ -345,7 +401,7 @@ export default function FormuleEssentielle({ f }: { f: Formule }) {
                   ))}
                 </ul>
                 <p className="mt-3 text-sm font-medium text-(--or-vieilli)">
-                  {f.nom} · {f.prix} DT
+                  {f.nom} · {prix} DT
                 </p>
               </div>
 

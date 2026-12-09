@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import {
+  estSoinInclus,
+  NOMBRE_SOINS_A_CHOISIR,
+  NOMBRE_SOINS_INCLUS,
+} from "@/lib/formule-soins";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TEL = /^\+?[\d\s().-]{8,20}$/;
@@ -31,10 +36,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Sélection invalide." }, { status: 400 });
   }
 
-  // 1) La formule : prix et nombre de séances viennent de la base, jamais du navigateur.
+  // 1) Le prix de la formule vient de la base, jamais du navigateur.
   const { data: formule } = await supabaseServer
     .from("formules")
-    .select("id, nom, nb_seances, prix")
+    .select("id, nom, prix")
     .eq("slug", formuleSlug)
     .eq("actif", true)
     .maybeSingle();
@@ -42,28 +47,62 @@ export async function POST(req: Request) {
   if (!formule) {
     return NextResponse.json({ error: "Cette formule n'est plus disponible." }, { status: 404 });
   }
-  if (slugs.length !== formule.nb_seances) {
+  if (slugs.length !== NOMBRE_SOINS_A_CHOISIR) {
     return NextResponse.json(
-      { error: `Choisissez exactement ${formule.nb_seances} soins.` },
+      {
+        error: `Choisissez exactement ${NOMBRE_SOINS_A_CHOISIR} soin au choix. La hijama et la cure détox sont incluses.`,
+      },
       { status: 400 }
     );
   }
 
-  // 2) Les soins doivent exister, être actifs et appartenir à la formule.
-  const [liensRes, soinsRes] = await Promise.all([
-    supabaseServer.from("formule_soins").select("soin_id").eq("formule_id", formule.id),
-    supabaseServer.from("soins").select("id, slug, nom").in("slug", slugs).eq("actif", true),
-  ]);
+  // 2) Les soins choisis doivent être autorisés; les deux soins inclus sont ajoutés automatiquement.
+  const { data: liens, error: errLiensFormule } = await supabaseServer
+    .from("formule_soins")
+    .select("soin_id")
+    .eq("formule_id", formule.id);
 
-  const autorises = new Set((liensRes.data ?? []).map((l) => l.soin_id as string));
-  const soins = soinsRes.data ?? [];
+  if (errLiensFormule) {
+    console.error("POST /api/formules/reserver (formule_soins):", errLiensFormule.message);
+    return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
+  }
 
-  if (soins.length !== slugs.length || soins.some((s) => !autorises.has(s.id as string))) {
+  const soinIds = [...new Set((liens ?? []).map((l) => l.soin_id as string))];
+  if (soinIds.length === 0) {
+    console.error(`POST /api/formules/reserver: aucun soin n'est associé à ${formuleSlug}.`);
+    return NextResponse.json({ error: "Cette formule est temporairement indisponible." }, { status: 500 });
+  }
+
+  const { data: services, error: errServices } = await supabaseServer
+    .from("soins")
+    .select("id, slug, nom")
+    .in("id", soinIds)
+    .eq("actif", true);
+
+  if (errServices) {
+    console.error("POST /api/formules/reserver (soins):", errServices.message);
+    return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
+  }
+
+  const soinsDisponibles = services ?? [];
+  const soinsInclus = soinsDisponibles.filter(estSoinInclus);
+  if (soinsInclus.length !== NOMBRE_SOINS_INCLUS) {
+    console.error(
+      `POST /api/formules/reserver: formule ${formuleSlug} doit avoir ${NOMBRE_SOINS_INCLUS} soins inclus actifs.`
+    );
+    return NextResponse.json({ error: "Cette formule est temporairement indisponible." }, { status: 500 });
+  }
+
+  const options = soinsDisponibles.filter((soin) => !estSoinInclus(soin));
+  const soinsChoisis = options.filter((soin) => slugs.includes(soin.slug));
+
+  if (soinsChoisis.length !== slugs.length) {
     return NextResponse.json(
       { error: "Un des soins choisis n'est pas disponible dans cette formule." },
       { status: 400 }
     );
   }
+  const soins = [...soinsInclus, ...soinsChoisis];
 
   // 3) Enregistrement de la demande (statut « a_rappeler »).
   const { data: resa, error } = await supabaseServer
@@ -75,7 +114,7 @@ export async function POST(req: Request) {
       email,
       notes,
       prix: formule.prix,
-      nb_seances: formule.nb_seances,
+      nb_seances: NOMBRE_SOINS_A_CHOISIR + NOMBRE_SOINS_INCLUS,
     })
     .select("id, created_at")
     .single();
@@ -114,7 +153,11 @@ export async function POST(req: Request) {
           reservation_id: resa.id,
           reference,
           created_at: resa.created_at,
-          formule: { nom: formule.nom, prix: Number(formule.prix), nb_seances: formule.nb_seances },
+          formule: {
+            nom: formule.nom,
+            prix: Number(formule.prix),
+            nb_seances: NOMBRE_SOINS_A_CHOISIR + NOMBRE_SOINS_INCLUS,
+          },
           client: { nom_complet: nom, telephone, email, notes },
           soins: soins.map((s) => ({
             slug: s.slug,

@@ -9,6 +9,8 @@ import Temoignages from "@/components/Temoignages";
 import Footer from "@/components/Footer";
 import SoinsAccueil from "@/components/SoinsAccueil";
 
+export const revalidate = 0;
+
 export default async function Page() {
   const formules = await getFormules();
   const formuleSignature = formules.find(
